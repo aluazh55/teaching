@@ -690,12 +690,12 @@
       });
       document.getElementById('full-review').innerHTML = html;
     }
-
 async function saveToLeaderboard(name, capital, depositCompare) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
         method: 'POST',
         headers: {
           'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
           'Content-Type': 'application/json',
           'Prefer': 'return=minimal'
         },
@@ -705,10 +705,6 @@ async function saveToLeaderboard(name, capital, depositCompare) {
           deposit_compare: depositCompare
         })
       });
-      if (!res.ok) {
-        const errText = await res.text();
-        alert('Ошибка сохранения в Supabase: ' + res.status + ' ' + errText);
-      }
       return res.ok;
     }
 
@@ -717,17 +713,51 @@ async function saveToLeaderboard(name, capital, depositCompare) {
         `${SUPABASE_URL}/rest/v1/leaderboard?select=*&order=capital.desc&limit=50`,
         {
           headers: {
-            'apikey': SUPABASE_ANON_KEY
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
           }
         }
       );
-      if (!res.ok) {
-        const errText = await res.text();
-        alert('Ошибка загрузки лидерборда: ' + res.status + ' ' + errText);
-        return [];
-      }
+      if (!res.ok) return [];
       return await res.json();
     }
+// async function saveToLeaderboard(name, capital, depositCompare) {
+//       const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
+//         method: 'POST',
+//         headers: {
+//           'apikey': SUPABASE_ANON_KEY,
+//           'Content-Type': 'application/json',
+//           'Prefer': 'return=minimal'
+//         },
+//         body: JSON.stringify({
+//           name: name,
+//           capital: capital,
+//           deposit_compare: depositCompare
+//         })
+//       });
+//       if (!res.ok) {
+//         const errText = await res.text();
+//         alert('Ошибка сохранения в Supabase: ' + res.status + ' ' + errText);
+//       }
+//       return res.ok;
+//     }
+
+//     async function loadLeaderboard() {
+//       const res = await fetch(
+//         `${SUPABASE_URL}/rest/v1/leaderboard?select=*&order=capital.desc&limit=50`,
+//         {
+//           headers: {
+//             'apikey': SUPABASE_ANON_KEY
+//           }
+//         }
+//       );
+//       if (!res.ok) {
+//         const errText = await res.text();
+//         alert('Ошибка загрузки лидерборда: ' + res.status + ' ' + errText);
+//         return [];
+//       }
+//       return await res.json();
+//     }
 
     async function showLeaderboard() {
       const saveBtn = document.getElementById('btn-save-lb');
